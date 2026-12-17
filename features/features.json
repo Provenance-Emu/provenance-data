@@ -43,6 +43,14 @@
         "minVersion": "3.3.0",
         "allowedAppTypes": ["standard", "lite", "standard.appstore", "lite.appstore"],
         "description": "Scans Frameworks/ at startup for bare .libretro.framework dylibs and registers them as thin-wrapper cores (no RetroArch binary required). Off by default — enable in Settings > Advanced > Feature Flags to test."
+      },
+      "iFlyAvailable": {
+        "enabled": false,
+        "description": "Turn on when iFly is live on the App Store. Provenance, iFly and iCube read this to say that one Plus purchase unlocks iFly too."
+      },
+      "iCubeAvailable": {
+        "enabled": false,
+        "description": "Turn on when iCube is live on the App Store. Provenance, iFly and iCube read this to say that one Plus purchase unlocks iCube too."
       }
     }
   }
