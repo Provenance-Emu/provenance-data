@@ -1,0 +1,50 @@
+name: Plus availability
+on:
+  pull_request:
+    paths: ['features/features.json', 'scripts/*features.py', '.github/workflows/features.yml']
+  push:
+    branches: [master]
+    paths: ['features/features.json', 'scripts/*features.py', '.github/workflows/features.yml']
+  page_build:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    concurrency:
+      group: availability-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            features
+            scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check schema and all four combinations
+        run: |
+          unset GITHUB_STEP_SUMMARY
+          python3 -m unittest discover -s scripts -p test_features.py
+      - name: Preview proposed flags
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || github.ref != 'refs/heads/master'
+        run: python3 scripts/check_features.py
+      - name: Verify published configuration after Pages propagation
+        if: github.event_name != 'push' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: |
+          # Pages advertises max-age=600. Allow one full CDN lifetime after deployment.
+          for _ in {1..12}; do
+            : > "$RUNNER_TEMP/availability.md"
+            if GITHUB_STEP_SUMMARY="$RUNNER_TEMP/availability.md" python3 scripts/check_features.py --live; then
+              cat "$RUNNER_TEMP/availability.md" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 60
+          done
+          python3 scripts/check_features.py --live
