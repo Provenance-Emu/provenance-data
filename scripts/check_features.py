@@ -3,7 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 SOURCE = Path(__file__).resolve().parents[1] / "features/features.json"
 LIVE = "https://data.provenance-emu.com/features/features.json"
@@ -64,6 +64,7 @@ if __name__ == "__main__":
     expected = parse(SOURCE.read_bytes())
     published = None
     if args.live:
-        with urlopen(LIVE, timeout=15) as response:
+        request = Request(LIVE, headers={"User-Agent": "Provenance-Emu-Feature-Check/1.0", "Accept": "application/json"})
+        with urlopen(request, timeout=15) as response:
             published = parse(response.read())
     report(expected, published)
